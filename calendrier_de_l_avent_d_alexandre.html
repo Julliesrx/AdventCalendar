@@ -1,0 +1,2024 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>24 Jours avec Toi — Calendrier de l'Avent d'Alexandre</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts : Fraunces (Display rétro-rond) + Annie Use Your Telescope & Shadows Into Light Two (Manuscrit) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Annie+Use+Your+Telescope&family=Fraunces:ital,opsz,SOFT,WONK,wght@0,9..144,50,1,700;0,9..144,50,1,800;1,9..144,50,1,700&family=Shadows+Into+Light+Two&display=swap"
+        rel="stylesheet">
+
+    <!-- Configuration Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FDF5F5',
+                        bordeaux: '#731414',
+                        darkbrown: '#1E0707',
+                        carmine: '#B32424',
+                        moss: '#4A5441',
+                        pearl: '#D6D6D6',
+                    },
+                    fontFamily: {
+                        display: ['Fraunces', 'serif'],
+                        hand: ['"Shadows Into Light Two"', '"Annie Use Your Telescope"', 'cursive'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .font-fraunces-title {
+            font-family: 'Fraunces', serif;
+            font-weight: 800;
+            font-variation-settings: "SOFT" 50, "WONK" 1, "opsz" 72;
+            letter-spacing: -0.02em;
+        }
+
+        .font-fraunces-sub {
+            font-family: 'Fraunces', serif;
+            font-weight: 700;
+            font-style: italic;
+            font-variation-settings: "SOFT" 50, "WONK" 1, "opsz" 36;
+        }
+
+        .font-manuscrit {
+            font-family: 'Shadows Into Light Two', 'Annie Use Your Telescope', cursive;
+            letter-spacing: 0.02em;
+        }
+
+        body {
+            background-color: #FDF5F5;
+            color: #1E0707;
+            position: relative;
+            overflow-x: hidden;
+            width: 100%;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.035;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        .advent-card {
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+        }
+
+        .advent-card:hover:not(.locked-card) {
+            transform: translateY(-4px) scale(1.015);
+            box-shadow: 0 14px 28px -8px rgba(30, 7, 7, 0.22);
+        }
+
+        .advent-card:active:not(.locked-card) {
+            transform: scale(0.98);
+        }
+
+        .card-opened {
+            background-color: #FDF5F5 !important;
+            color: #1E0707 !important;
+            border: 2px solid #731414 !important;
+        }
+
+        @keyframes gentleShake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            20% {
+                transform: translateX(-5px) rotate(-1deg);
+            }
+
+            40% {
+                transform: translateX(5px) rotate(1deg);
+            }
+
+            60% {
+                transform: translateX(-3px);
+            }
+
+            80% {
+                transform: translateX(3px);
+            }
+        }
+
+        .shake-anim {
+            animation: gentleShake 0.4s ease-in-out;
+        }
+
+        @keyframes modalPop {
+            0% {
+                opacity: 0;
+                transform: scale(0.93) translateY(16px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .modal-animate {
+            animation: modalPop 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes spinNapkin {
+            0% {
+                transform: rotate(0deg) scale(1);
+            }
+
+            50% {
+                transform: rotate(180deg) scale(1.15);
+            }
+
+            100% {
+                transform: rotate(360deg) scale(1);
+            }
+        }
+
+        .napkin-spin {
+            animation: spinNapkin 1.4s linear infinite;
+        }
+
+        .scratch-canvas {
+            touch-action: none;
+            cursor: crosshair;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #FDF5F5;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #731414;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col justify-between selection:bg-carmine selection:text-cream overflow-x-hidden">
+
+    <!-- Barre utilitaire (Mode Démo / Admin actif pour tes tests) -->
+    <nav
+        class="w-full max-w-6xl mx-auto px-3 sm:px-6 pt-4 sm:pt-5 pb-2 flex flex-wrap items-center justify-between gap-2 sm:gap-3 z-20">
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-manuscrit text-darkbrown/80">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-carmine animate-pulse shrink-0"></span>
+            <span id="statusCounter">0 / 24 cases ouvertes</span>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-3">
+            <button id="modeToggleBtn" onclick="toggleMode()"
+                class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold border border-bordeaux/30 bg-cream hover:bg-bordeaux hover:text-cream text-bordeaux transition-colors shadow-sm flex items-center gap-1.5 cursor-pointer">
+                <span id="modeDot" class="w-2 h-2 rounded-full bg-moss shrink-0"></span>
+                <span id="modeLabel">Mode Démo : Tout ouvert</span>
+            </button>
+
+            <button onclick="resetProgress()" title="Réinitialiser la progression"
+                class="p-2 rounded-full border border-pearl hover:border-bordeaux/40 text-darkbrown/60 hover:text-bordeaux transition-colors cursor-pointer shrink-0"
+                aria-label="Réinitialiser">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- En-tête Éditorial -->
+    <header class="w-full max-w-4xl mx-auto px-4 sm:px-6 pt-3 pb-6 sm:pb-10 text-center relative z-10">
+        <div class="flex items-center justify-center gap-3 mb-2 sm:mb-3 text-bordeaux/70">
+            <span class="h-[1px] w-10 sm:w-20 bg-bordeaux/30"></span>
+            <svg class="w-4 h-4 sm:w-5 sm:h-5 text-carmine shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2L12 1Z" />
+            </svg>
+            <span class="h-[1px] w-10 sm:w-20 bg-bordeaux/30"></span>
+        </div>
+
+        <h1 class="font-fraunces-title text-3xl sm:text-6xl md:text-7xl text-bordeaux leading-tight mb-1.5 sm:mb-2">
+            24 Jours
+        </h1>
+
+        <p class="font-fraunces-sub text-base sm:text-2xl text-darkbrown mb-2 sm:mb-3">
+            Le Calendrier de l'Avent d'Alexandre
+        </p>
+
+        <p class="font-manuscrit text-base sm:text-xl text-darkbrown/85 max-w-xl mx-auto leading-relaxed">
+            Une case par jour jusqu'à Noël : souvenirs à gratter, mini-jeux, défis et surprises rien que pour toi.
+        </p>
+    </header>
+
+    <!-- Toast discret -->
+    <div id="toastMessage"
+        class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform translate-y-4 w-[92vw] max-w-md flex justify-center">
+        <div
+            class="bg-darkbrown text-cream px-4 py-3 rounded-2xl shadow-xl border border-carmine/50 flex items-center gap-2.5 w-full">
+            <span class="text-carmine text-lg shrink-0">✦</span>
+            <span id="toastText"
+                class="font-manuscrit text-sm sm:text-lg tracking-wide leading-snug">Notification</span>
+        </div>
+    </div>
+
+    <!-- Grille Bento 24 Cases -->
+    <main class="w-full max-w-6xl mx-auto px-3 sm:px-6 pb-14 z-10">
+        <div id="bentoGrid"
+            class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5 sm:gap-4 auto-rows-[122px] sm:auto-rows-[155px] grid-flow-dense">
+            <!-- Injecté par JS -->
+        </div>
+    </main>
+
+    <!-- Pied de page -->
+    <footer class="w-full border-t border-pearl/70 py-5 px-4 text-center">
+        <p class="font-manuscrit text-base sm:text-lg text-darkbrown/70">
+            Fait avec amour par Julie pour Alexandre ✦
+        </p>
+    </footer>
+
+    <!-- Modale Interactive Universelle -->
+    <div id="letterModal"
+        class="fixed inset-0 z-50 hidden items-center justify-center p-2.5 sm:p-6 bg-darkbrown/75 backdrop-blur-xs overflow-y-auto"
+        onclick="closeModalOnBackdrop(event)">
+        <div
+            class="modal-animate relative w-full max-w-xl bg-cream rounded-2xl sm:rounded-3xl border-2 border-bordeaux shadow-2xl overflow-hidden p-4 sm:p-8 my-auto max-h-[92dvh] flex flex-col">
+
+            <!-- Liseré interne -->
+            <div
+                class="absolute inset-1.5 sm:inset-2 rounded-xl sm:rounded-2xl border border-bordeaux/20 pointer-events-none">
+            </div>
+
+            <!-- Bouton Fermer -->
+            <button onclick="closeModal()" aria-label="Fermer"
+                class="absolute top-3 right-3 sm:top-5 sm:right-5 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-cream border border-bordeaux/30 text-bordeaux hover:bg-bordeaux hover:text-cream flex items-center justify-center transition-colors z-20 cursor-pointer shadow-xs">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+
+            <!-- En-tête de Modale -->
+            <div class="relative z-10 pr-10 mb-3 sm:mb-4 shrink-0">
+                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-1">
+                    <span id="modalDayBadge"
+                        class="inline-block px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-bold uppercase tracking-wider bg-bordeaux text-cream">
+                        Jour 1
+                    </span>
+                    <span id="modalTypeTag"
+                        class="inline-block px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-bold uppercase tracking-wider bg-moss/15 text-moss">
+                        Surprise
+                    </span>
+                </div>
+                <h2 id="modalTitle"
+                    class="font-fraunces-title text-xl sm:text-3xl text-bordeaux leading-tight break-words">
+                    Titre
+                </h2>
+                <p id="modalSubtitle" class="font-fraunces-sub text-xs sm:text-base text-darkbrown/80 mt-0.5">
+                    Sous-titre
+                </p>
+            </div>
+
+            <!-- Zone de Contenu Dynamique -->
+            <div id="modalInteractiveBody" class="relative z-10 overflow-y-auto overflow-x-hidden pr-0.5 flex-1">
+                <!-- Généré dynamiquement -->
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const DAYS_DATA = [
+            {
+                day: 1,
+                type: "scratch_photo",
+                tag: "Photo à gratter",
+                title: "Jour 1 — C'est parti !",
+                subtitle: "Gratte la carte avec ton doigt ou ta souris",
+                imageUrl: "images/photo-jour1.jpg",
+                fallbackTheme: "couple_heart",
+                caption: "heyyyy toi",
+                isSpecial: true,
+                spanClass: "col-span-2 sm:col-span-2 lg:col-span-2"
+            },
+            {
+                day: 2,
+                type: "joke",
+                tag: "P'tite blague",
+                title: "La Blague du Jour",
+                subtitle: "Niveau humour certifié",
+                setup: "un jour quelqu'un à interdit aux gendarmes d'être triste, depuis....",
+                punchline: "« la gendarmerie (gendarme rit) »",
+                note: "Allez, avoue que t'as souri au moins un peu ;)",
+                isSpecial: false,
+                spanClass: "col-span-1 sm:col-span-1 lg:col-span-1"
+            },
+            {
+                day: 3,
+                type: "wordle",
+                tag: "Wordle",
+                title: "Le Mot Mystère #1",
+                subtitle: "Devine le mot en 6 essais (6 lettres)",
+                targetWord: "NANTES",
+                hint: "Un weekend de folieeee",
+                winMessage: "Validé du premier coup (ou presque) !",
+                isSpecial: false,
+                spanClass: "col-span-1 sm:col-span-1 lg:col-span-1"
+            },
+            {
+                day: 4,
+                type: "scratch_voucher",
+                tag: "Bon à gratter",
+                title: "Surprise Détente",
+                subtitle: "Gratte pour découvrir ton privilège",
+                voucherTitle: "BON POUR UN MASSAGE",
+                voucherDesc: "Valable quand tu veux, sans limite de durée, réalisé avec amour",
+                isSpecial: true,
+                spanClass: "col-span-2 sm:col-span-2 lg:col-span-2"
+            },
+            {
+                day: 5,
+                type: "quiz",
+                tag: "Quizz Couple",
+                title: "Tu nous connais par cœur ?",
+                subtitle: "5 questions sur notre histoire",
+                questions: [
+                    {
+                        q: "Où est-ce qu'on s'est rencontrés ?",
+                        options: ["Au QG", "À la salle", "Sur Insta"],
+                        answer: "Au QG"
+                    },
+                    {
+                        q: "La date de notre premier date ?",
+                        options: ["05/09", "02/09", "08/09"],
+                        answer: "05/09"
+                    },
+                    {
+                        q: "La date de notre premier bisou ?",
+                        options: ["11/09", "05/09", "15/09"],
+                        answer: "11/09"
+                    },
+                    {
+                        q: "Quel chien on aura plus tard ?",
+                        options: ["Un golden", "Un teckel nain", "Un samoyède"],
+                        answer: "Un golden"
+                    },
+                    {
+                        q: "Quelle activité folle on doit faire ensemble ?",
+                        options: ["Parc d'attraction", "Bivouac", "Accrobranche"],
+                        answer: "Bivouac"
+                    }
+                ],
+                isSpecial: false,
+                spanClass: "col-span-1 sm:col-span-1 lg:col-span-1"
+            },
+            {
+                day: 6,
+                type: "rickroll",
+                tag: "Surprise Spéciale",
+                title: "Cadeau Exclusif du 6...",
+                subtitle: "Clique sur lecture pour ta surprise vidéo",
+                isSpecial: true,
+                spanClass: "col-span-1 sm:col-span-2 lg:col-span-2"
+            },
+            {
+                day: 7,
+                type: "scratch_photo",
+                tag: "Photo à gratter",
+                title: "Souvenir Caché",
+                subtitle: "Frotte l'écran pour révéler la photo",
+                imageUrl: "images/photo-jour7.jpg",
+                fallbackTheme: "couple_smile",
+                caption: "Parce que je t'aime fort ❤️",
+                isSpecial: false,
+                spanClass: "col-span-1 sm:col-span-1 lg:col-span-1"
+            },
+            {
+                day: 8,
+                type: "flappy",
+                tag: "Mini-Jeu Arcade",
+                title: "Flappy Alex",
+                subtitle: "Fais un score de 5 pour valider (puis mode infini !)",
+                targetScore: 5,
+                isSpecial: false,
+                spanClass: "col-span-2 sm:col-span-2 lg:col-span-2"
+            },
+            {
+                day: 9,
+                type: "focus_photo",
+                tag: "Photo Mystère",
+                title: "Mise au point...",
+                subtitle: "Clique plusieurs fois sur la photo pour la rendre nette !",
+                imageUrl: "images/puzzle-jour9.jpg",
+                caption: "Souvenir débloqué ❤️",
+                isSpecial: false,
+                spanClass: "col-span-1 sm:col-span-1 lg:col-span-1"
+            },
+            {
+                day: 10,
+                type: "quiz",
+                tag: "Quizz sur Julie",
+                title: "Connais-tu vraiment Julie ?",
+                subtitle: "5 questions pièges sur moi",
+                questions: [
+                    {
+                        q: "Quel est mon plat préféré ?",
+                        options: ["Toi", "Les lasagnes", "La raclette"],
+                        answer: "Toi"
+                    },
+                    {
+                        q: "Quel est mon animal de rêve ?",
+                        options: ["Un chat roux", "Un samoyède", "Un cochon nain"],
+                        answer: "Un chat roux"
+                    },
+                    {
+                        q: "Comment s'appellera ce futur chat roux ?",
+                        options: ["Bouillabaisse", "Garfield", "Megadestructeur6000"],
+                        answer: "Bouillabaisse"
+                    },
+                    {
+                        q: "Quelle est ma destination de rêve ?",
+                        options: ["Brésil", "Asie", "Italie"],
+                        answer: "Brésil"
+                    },
+                    {
+                        q: "Quel est mon sport favori pour me défouler ?",
+                        options: ["Le badminton", "Le golf", "Le football"],
+                        answer: "Le badminton"
+                    }
+                ],
+                isSpecial: false,
+                spanClass: "col-span-1 sm:col-span-1 lg:col-span-1"
+            },
+            {
+                day: 11,
+                type: "scratch_voucher",
+                tag: "Bon à gratter",
+                title: "Soirée Gastronomique",
+                subtitle: "Gratte le ticket doré",
+                voucherTitle: "BON POUR UN DÎNER EN AMOUREUX",
+                voucherDesc: "À la maison ou dehors, je m'occupes de touuuut !!",
+                isSpecial: true,
+                spanClass: "col-span-2 sm:col-span-2 lg:col-span-2"
+            },
+            {
+                day: 12,
+                type: "wordle",
+                tag: "Wordle XXL",
+                title: "Le Mot Mystère #2",
+                subtitle: "Un grand mot de 10 lettres en 6 essais",
+                targetWord: "FORMIDABLE",
+                hint: "Tu es ...",
+                winMessage: "Mr Formidable porte bien son nom !",
+                isSpecial: false,
+                spanClass: "col-span-1 sm:col-span-2 lg:col-span-2"
+            },
+{
+                day: 13,
+                type: "blindtest",
+                tag: "Blind Test",
+                title: "Ouvre bien les oreilles",
+                subtitle: "Écoute l'extrait et trouve le bon titre",
+                audioUrl: "images/blindtest-jour13.mp3",
+                options: [
+                    "Allo doudou",
+                    "Chasse à l'homme",
+                    "Sexy nana",
+                    "Levrette ou Missionnaire"
+                ],
+                answer: "Chasse à l'homme",
+                isSpecial: false,
+                spanClass: "col-span-1 sm:col-span-1 lg:col-span-1"
+            },
+            {
+                day: 14,
+                type: "patrick",
+                tag: "Toc Toc Toc !",
+                title: "Qui est là ?",
+                subtitle: "Frappe à la porte pour découvrir l'invité",
+                audioUrl: "images/patrick-sebastien.mp3",
+                isSpecial: false,
+                spanClass: "col-span-1 sm:col-span-1 lg:col-span-1"
+            },
+            {
+                day: 15,
+                type: "rps",
+                tag: "Mini-Jeu",
+                title: "Pierre — Feuille — Ciseaux",
+                subtitle: "Essaye de me battre si tu peux...",
+                isSpecial: false,
+                spanClass: "col-span-1 sm:col-span-1 lg:col-span-1"
+            },
+            {
+                day: 16,
+                type: "compliments",
+                tag: "Boîte à Compliments",
+                title: "Ce que j'aime chez toi",
+                subtitle: "Appuie sur le bouton autant de fois que tu veux",
+                compliments: [
+                    "ta bienveillance",
+                    "toi tout entier grrrr",
+                    "ta folie",
+                    "ton sourire",
+                    "le regard que tu poses sur moi",
+                    "la douceur de tes mains",
+                    "ta patience",
+                    "ton calme",
+                    "la façon dont tu m'aimes",
+                    "ta galanterie",
+                    "ton parfum",
+                    "tes jeans à fleurs",
+                    "tes câlins",
+                    "tes bouclettes"
+                ],
+                isSpecial: true,
+                spanClass: "col-span-2 sm:col-span-2 lg:col-span-2"
+            },
+            {
+                day: 17,
+                type: "scratch_photo",
+                tag: "Photo à gratter",
+                title: "Instant Volé",
+                subtitle: "Gratte pour faire apparaître le souvenir",
+                imageUrl: "images/photo-jour17.jpg",
+                fallbackTheme: "couple_date",
+                caption: "Un de mes moments préférés avec toi.",
+                isSpecial: false,
+                spanClass: "col-span-1 sm:col-span-1 lg:col-span-1"
+            },
+            {
+                day: 18,
+                type: "whous",
+                tag: "Qui de nous deux ?",
+                title: "Le Tribunal du Couple",
+                subtitle: "5 questions — Qui est le plus coupable ?",
+                questions: [
+                    { q: "Qui de nous deux bronze le plus ?", answer: "Julie", comment: "Tes bras me rattrapperont peut être un jour ^^" },
+                    { q: "Qui de nous deux s'endort en premier devant un film ?", answer: "Julie", comment: "2 minutes et c'est fini" },
+                    { q: "Qui de nous deux prend toute la couette la nuit ?", answer: "Alex", comment: "Toujours tu me voles la couette... pfff 😛" },
+                    { q: "Qui de nous deux est le plus susceptible de se faire arrêter par la police ?", answer: "Julie", comment: "La seat de connnnnn" },
+                    { q: "Qui de nous deux a fait le premier pas ?", answer: "Alex", comment: "Et t'as bien fait ^^" }
+                ],
+                isSpecial: true,
+                spanClass: "col-span-1 sm:col-span-2 lg:col-span-2"
+            },
+            {
+                day: 19,
+                type: "music",
+                tag: "Son du Jour",
+                title: "My Way — Calvin Harris",
+                subtitle: "Monte le son",
+                trackTitle: "My Way",
+                artist: "Calvin Harris",
+                spotifyEmbedUrl: "https://open.spotify.com/embed/track/1vvNmPOiUuyCbgWmtc6yfm?utm_source=generator&theme=0",
+                note: "SPAMMMMMMMM",
+                isSpecial: false,
+                spanClass: "col-span-1 sm:col-span-1 lg:col-span-1"
+            },
+            {
+                day: 20,
+                type: "memory",
+                tag: "Jeu Memory",
+                title: "Le Memory d'Alex",
+                subtitle: "Retrouve les 6 paires",
+                pairs: [
+                    { id: "bat", icon: "🦇" },
+                    { id: "monster", icon: "🤍" },
+                    { id: "kc", icon: "🟦" },
+                    { id: "dog", icon: "🐕" },
+                    { id: "cat", icon: "🐈" },
+                    { id: "love", icon: "❤️" }
+                ],
+                isSpecial: false,
+                spanClass: "col-span-1 sm:col-span-1 lg:col-span-1"
+            },
+            {
+                day: 21,
+                type: "scratch_voucher",
+                tag: "Bon à gratter",
+                title: "Douceur Maison",
+                subtitle: "Gratte pour découvrir ta surprise",
+                voucherTitle: "BON POUR UN TIRAMISU MAISON",
+                voucherDesc: "Préparé spécialement pour toi avec amour (et beaucoup de cacao 😉)",
+                isSpecial: true,
+                spanClass: "col-span-2 sm:col-span-2 lg:col-span-2"
+            },
+            {
+                day: 22,
+                type: "wordle",
+                tag: "Wordle",
+                title: "Le Mot Mystère #3",
+                subtitle: "Devine la ville en 8 lettres",
+                targetWord: "TOULOUSE",
+                hint: "Weekendddd...",
+                winMessage: "Bravo ! Direction TOULOUSE validée !",
+                isSpecial: false,
+                spanClass: "col-span-1 sm:col-span-1 lg:col-span-1"
+            },
+            {
+                day: 23,
+                type: "scratch_photo",
+                tag: "Photo à gratter",
+                title: "Avant-dernier jour...",
+                subtitle: "Gratte la carte du 23 décembre",
+                imageUrl: "images/photo-jour23.jpg",
+                fallbackTheme: "couple_winter",
+                caption: "Bientot noëlllll",
+                isSpecial: false,
+                spanClass: "col-span-1 sm:col-span-1 lg:col-span-1"
+            },
+            {
+                day: 24,
+                type: "scratch_photo",
+                tag: "Réveillon — Montage Plage",
+                title: "Joyeux Réveillon",
+                subtitle: "Gratte cette grande carte",
+                imageUrl: "images/montage-plage-jour24.jpg",
+                fallbackTheme: "couple_beach",
+                caption: "Bon sur un malentendu on y croirait nan ?",
+                isSpecial: true,
+                spanClass: "col-span-2 sm:col-span-4 lg:col-span-4"
+            }
+        ];
+
+        // =====================================================================
+        // GESTION D'ÉTAT & LOCALSTORAGE
+        // =====================================================================
+        const STORAGE_OPENED = 'alex_advent_2026_opened_v2';
+        const STORAGE_VOUCHERS = 'alex_advent_2026_vouchers_v2';
+        const STORAGE_DEMO = 'alex_advent_2026_demo_v2';
+        const STORAGE_FLAPPY_BEST = 'alex_flappy_best_score_v1';
+
+        let openedDays = JSON.parse(localStorage.getItem(STORAGE_OPENED)) || [];
+        let activatedVouchers = JSON.parse(localStorage.getItem(STORAGE_VOUCHERS)) || [];
+        let isDemoMode = localStorage.getItem(STORAGE_DEMO) !== null
+            ? JSON.parse(localStorage.getItem(STORAGE_DEMO))
+            : true;
+        let flappyBestScore = parseInt(localStorage.getItem(STORAGE_FLAPPY_BEST) || '0', 10);
+
+        let activeFlappyLoop = null;
+        let activeAudioCtx = null;
+        let activeHtmlAudio = null;
+        let toastTimer = null;
+
+        function isDayUnlocked(dayNumber) {
+            if (isDemoMode) return true;
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = now.getMonth();
+            const d = now.getDate();
+            if (y > 2026) return true;
+            if (y === 2026 && m === 11) return dayNumber <= d;
+            return false;
+        }
+
+        function getClosedCardColors(item) {
+            if (item.isSpecial) {
+                return "bg-carmine text-cream border-2 border-carmine hover:border-cream/60";
+            }
+            const isMoss = (item.day % 2 === 0 && item.day !== 10 && item.day !== 20) || item.day === 3 || item.day === 9;
+            return isMoss
+                ? "bg-moss text-cream border border-moss hover:border-cream/50"
+                : "bg-bordeaux text-cream border border-bordeaux hover:border-cream/50";
+        }
+
+        // =====================================================================
+        // RENDU DE LA GRILLE BENTO
+        // =====================================================================
+        function renderCalendar() {
+            const grid = document.getElementById('bentoGrid');
+            grid.innerHTML = '';
+
+            DAYS_DATA.forEach((item) => {
+                const unlocked = isDayUnlocked(item.day);
+                const opened = openedDays.includes(item.day);
+                const isVoucher = item.type === 'scratch_voucher';
+                const voucherUsed = activatedVouchers.includes(item.day);
+
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.setAttribute('aria-label', `Case ${item.day}`);
+                card.onclick = () => handleCardClick(item.day, card);
+
+                let classes = `advent-card relative rounded-2xl p-3 sm:p-4 flex flex-col justify-between text-left overflow-hidden shadow-sm min-w-0 ${item.spanClass} `;
+                if (!unlocked) {
+                    classes += "locked-card bg-pearl/45 text-darkbrown/40 border border-pearl cursor-not-allowed";
+                } else if (opened) {
+                    classes += "card-opened shadow-md cursor-pointer";
+                } else {
+                    classes += `${getClosedCardColors(item)} cursor-pointer`;
+                }
+                card.className = classes;
+
+                let topBadge = '';
+                if (opened) {
+                    topBadge = `<span class="text-[9px] sm:text-[11px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full bg-bordeaux/10 text-bordeaux shrink-0">Ouvert</span>`;
+                } else if (item.isSpecial && unlocked) {
+                    topBadge = `<span class="text-[9px] sm:text-[11px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full bg-cream/20 text-cream shrink-0">✦ Spécial</span>`;
+                } else if (!unlocked) {
+                    topBadge = `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 opacity-50 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>`;
+                }
+
+                let bottomHtml = '';
+                if (opened) {
+                    bottomHtml = `
+                        <div class="mt-auto">
+                            <p class="font-fraunces-sub text-xs sm:text-sm text-bordeaux truncate">${item.tag}</p>
+                            ${isVoucher ? `<span class="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${voucherUsed ? 'bg-moss text-cream' : 'bg-carmine text-cream'}">${voucherUsed ? '✓ Bon activé' : '🎟️ Bon à gratter'}</span>` : ''}
+                        </div>
+                    `;
+                } else if (unlocked) {
+                    bottomHtml = `
+                        <div class="mt-auto flex items-center justify-between w-full opacity-85">
+                            <span class="font-manuscrit text-xs sm:text-base truncate">Ouvrir la case</span>
+                            <span class="text-xs shrink-0">→</span>
+                        </div>
+                    `;
+                } else {
+                    bottomHtml = `
+                        <div class="mt-auto">
+                            <span class="font-manuscrit text-xs sm:text-sm opacity-60">Le ${item.day} déc...</span>
+                        </div>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div class="absolute -right-2 -bottom-4 font-fraunces-title text-6xl sm:text-8xl opacity-[0.07] pointer-events-none select-none">
+                        ${item.day}
+                    </div>
+                    <div class="flex items-start justify-between gap-1 w-full z-10">
+                        <span class="font-fraunces-title text-2xl sm:text-4xl leading-none">${item.day}</span>
+                        ${topBadge}
+                    </div>
+                    <div class="z-10 w-full">
+                        ${bottomHtml}
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+
+            updateTopBar();
+        }
+
+        function handleCardClick(dayNumber, cardEl) {
+            if (!isDayUnlocked(dayNumber)) {
+                cardEl.classList.remove('shake-anim');
+                void cardEl.offsetWidth;
+                cardEl.classList.add('shake-anim');
+                showToast(`Patience Alexandre ! Cette case s'ouvre le ${dayNumber} décembre.`);
+                return;
+            }
+
+            if (!openedDays.includes(dayNumber)) {
+                openedDays.push(dayNumber);
+                localStorage.setItem(STORAGE_OPENED, JSON.stringify(openedDays));
+                renderCalendar();
+            }
+
+            openDayModal(dayNumber);
+        }
+
+        // =====================================================================
+        // OUVERTURE MODALE & DISPATCHER DES MINI-JEUX
+        // =====================================================================
+        function openDayModal(dayNumber) {
+            cleanupActiveGames();
+            const item = DAYS_DATA.find(d => d.day === dayNumber);
+            if (!item) return;
+
+            document.getElementById('modalDayBadge').textContent = `Jour ${item.day} Décembre`;
+            document.getElementById('modalTypeTag').textContent = item.tag;
+            document.getElementById('modalTitle').textContent = item.title;
+            document.getElementById('modalSubtitle').textContent = item.subtitle;
+
+            const container = document.getElementById('modalInteractiveBody');
+            container.innerHTML = '';
+
+            switch (item.type) {
+                case 'scratch_photo':
+                    renderScratchPhoto(container, item);
+                    break;
+                case 'scratch_voucher':
+                    renderScratchVoucher(container, item);
+                    break;
+                case 'joke':
+                    renderJoke(container, item);
+                    break;
+                case 'wordle':
+                    renderWordle(container, item);
+                    break;
+                case 'quiz':
+                    renderQuiz(container, item);
+                    break;
+                case 'whous':
+                    renderWhoUs(container, item);
+                    break;
+                case 'rickroll':
+                    renderRickroll(container);
+                    break;
+                case 'flappy':
+                    renderFlappy(container, item);
+                    break;
+                case 'focus_photo':
+                    renderFocusPhoto(container, item);
+                    break;
+                case 'blindtest':
+                    renderBlindTest(container, item);
+                    break;
+                case 'patrick':
+                    renderPatrick(container, item);
+                    break;
+                case 'rps':
+                    renderRPS(container);
+                    break;
+                case 'compliments':
+                    renderCompliments(container, item);
+                    break;
+                case 'music':
+                    renderMusic(container, item);
+                    break;
+                case 'memory':
+                    renderMemory(container, item);
+                    break;
+            }
+
+            const modal = document.getElementById('letterModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function cleanupActiveGames() {
+            if (activeFlappyLoop) {
+                cancelAnimationFrame(activeFlappyLoop);
+                activeFlappyLoop = null;
+            }
+            if (activeAudioCtx) {
+                activeAudioCtx.close().catch(() => { });
+                activeAudioCtx = null;
+            }
+            if (activeHtmlAudio) {
+                activeHtmlAudio.pause();
+                activeHtmlAudio.currentTime = 0;
+                activeHtmlAudio = null;
+            }
+            document.onkeydown = null;
+        }
+
+        function closeModal() {
+            cleanupActiveGames();
+            const modal = document.getElementById('letterModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        function closeModalOnBackdrop(e) {
+            if (e.target.id === 'letterModal') closeModal();
+        }
+
+        // =====================================================================
+        // MODULE 1 : PHOTO À GRATTER (JOURS 1, 7, 17, 23, 24)
+        // =====================================================================
+        function getFallbackSVG(theme) {
+            const configs = {
+                couple_heart: { bg: '#731414', emoji: '👩‍❤️‍👨', label: 'Toi & Moi — Souvenir #1' },
+                couple_smile: { bg: '#4A5441', emoji: '📸❤️', label: 'Notre photo préférée' },
+                couple_date: { bg: '#B32424', emoji: '✨🥂', label: 'Instant volé ensemble' },
+                couple_winter: { bg: '#1E0707', emoji: '❄️❤️', label: 'Nous deux en hiver' },
+                couple_beach: { bg: '#B32424', emoji: '🏖️☀️❤️', label: 'Montage ? nannnn' }
+            };
+            const c = configs[theme] || configs.couple_heart;
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
+                <rect width="600" height="400" fill="${c.bg}"/>
+                <circle cx="300" cy="175" r="95" fill="#FDF5F5" fill-opacity="0.12"/>
+                <text x="300" y="190" font-size="64" text-anchor="middle">${c.emoji}</text>
+                <text x="300" y="285" font-family="Georgia, serif" font-style="italic" font-size="24" fill="#FDF5F5" text-anchor="middle">${c.label}</text>
+                <text x="300" y="320" font-family="sans-serif" font-size="13" fill="#FDF5F5" fill-opacity="0.7" text-anchor="middle">(Ajoute ton image dans le dossier images/)</text>
+            </svg>`;
+            return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+        }
+
+        function renderScratchPhoto(container, item) {
+            const fallbackSrc = getFallbackSVG(item.fallbackTheme);
+            container.innerHTML = `
+                <div class="bg-white p-3 sm:p-4 rounded-2xl border border-bordeaux/25 shadow-md">
+                    <div id="scratchWrapper" class="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-pearl/30 select-none">
+                        <img id="scratchImg" src="${item.imageUrl}" onerror="this.onerror=null; this.src='${fallbackSrc}';"
+                             alt="Souvenir" class="w-full h-full object-cover">
+                        <canvas id="scratchCanvas" class="scratch-canvas absolute inset-0 w-full h-full"></canvas>
+                    </div>
+                    <div class="mt-3 flex items-center justify-between gap-2">
+                        <p class="font-manuscrit text-lg sm:text-xl text-darkbrown">${item.caption}</p>
+                        <button type="button" onclick="revealFullScratch()" class="text-xs px-3 py-1 rounded-full bg-bordeaux/10 text-bordeaux hover:bg-bordeaux hover:text-cream transition-colors shrink-0 cursor-pointer">
+                            Tout révéler
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            setTimeout(() => initScratchCanvas('scratchCanvas', 'scratchWrapper', '#4A5441', 'GRATTE ICI ✦'), 50);
+        }
+
+        // =====================================================================
+        // MODULE 2 : BON À GRATTER + ACTIVATION (JOURS 4, 11, 21)
+        // =====================================================================
+        function renderScratchVoucher(container, item) {
+            const isUsed = activatedVouchers.includes(item.day);
+            container.innerHTML = `
+                <div class="space-y-4">
+                    <div id="voucherScratchWrap" class="relative w-full h-44 sm:h-52 rounded-2xl overflow-hidden border-2 border-dashed border-carmine bg-white flex flex-col items-center justify-center p-4 sm:p-5 text-center select-none shadow-inner">
+                        <span class="text-xs font-bold uppercase tracking-widest text-carmine mb-1">🎟️ Privilège Officiel</span>
+                        <h3 class="font-fraunces-title text-xl sm:text-3xl text-bordeaux mb-2">${item.voucherTitle}</h3>
+                        <p class="font-manuscrit text-base sm:text-xl text-darkbrown/90 leading-snug">${item.voucherDesc}</p>
+                        <canvas id="voucherCanvas" class="scratch-canvas absolute inset-0 w-full h-full"></canvas>
+                    </div>
+
+                    <button id="voucherActionBtn" type="button" onclick="activateVoucher(${item.day})"
+                        class="w-full py-3.5 px-5 rounded-2xl font-fraunces-sub text-base sm:text-lg ${isUsed ? 'bg-moss text-cream' : 'bg-carmine hover:bg-bordeaux text-cream'} shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer">
+                        <span>${isUsed ? '✓ Bon déjà activé !' : '🎟️ Activer mon bon maintenant'}</span>
+                    </button>
+                </div>
+            `;
+
+            setTimeout(() => initScratchCanvas('voucherCanvas', 'voucherScratchWrap', '#731414', 'GRATTE TON BON 🎟️'), 50);
+        }
+
+        function activateVoucher(dayNumber) {
+            if (!activatedVouchers.includes(dayNumber)) {
+                activatedVouchers.push(dayNumber);
+                localStorage.setItem(STORAGE_VOUCHERS, JSON.stringify(activatedVouchers));
+                const btn = document.getElementById('voucherActionBtn');
+                if (btn) {
+                    btn.className = "w-full py-3.5 px-5 rounded-2xl font-fraunces-sub text-base sm:text-lg bg-moss text-cream shadow-md transition-all flex items-center justify-center gap-2";
+                    btn.innerHTML = `<span>✓ Bon activé ! Envoie un message à Julie 😉</span>`;
+                }
+                renderCalendar();
+                showToast("🎟️ Bon activé ! Préviens Julie pour réclamer ton dû.");
+            } else {
+                showToast("Ce bon est déjà activé !");
+            }
+        }
+
+        function initScratchCanvas(canvasId, wrapperId, coverColor, labelText) {
+            const canvas = document.getElementById(canvasId);
+            const wrapper = document.getElementById(wrapperId);
+            if (!canvas || !wrapper) return;
+
+            const rect = wrapper.getBoundingClientRect();
+            canvas.width = rect.width || 400;
+            canvas.height = rect.height || 260;
+
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = coverColor;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.strokeStyle = 'rgba(253, 245, 245, 0.25)';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
+
+            ctx.fillStyle = '#FDF5F5';
+            ctx.font = 'bold 20px Fraunces, Georgia, serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(labelText, canvas.width / 2, canvas.height / 2);
+
+            let isDrawing = false;
+
+            function scratch(x, y) {
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.beginPath();
+                ctx.arc(x, y, 26, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            function getPos(e) {
+                const r = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return { x: clientX - r.left, y: clientY - r.top };
+            }
+
+            canvas.addEventListener('mousedown', (e) => { isDrawing = true; const p = getPos(e); scratch(p.x, p.y); });
+            canvas.addEventListener('mousemove', (e) => { if (!isDrawing) return; const p = getPos(e); scratch(p.x, p.y); });
+            window.addEventListener('mouseup', () => { isDrawing = false; });
+
+            canvas.addEventListener('touchstart', (e) => { isDrawing = true; const p = getPos(e); scratch(p.x, p.y); }, { passive: true });
+            canvas.addEventListener('touchmove', (e) => { if (!isDrawing) return; const p = getPos(e); scratch(p.x, p.y); }, { passive: true });
+            canvas.addEventListener('touchend', () => { isDrawing = false; });
+        }
+
+        function revealFullScratch() {
+            const c = document.getElementById('scratchCanvas');
+            if (c) c.style.display = 'none';
+        }
+
+        // =====================================================================
+        // MODULE 3 : BLAGUE INTERACTIVE (JOUR 2)
+        // =====================================================================
+        function renderJoke(container, item) {
+            container.innerHTML = `
+                <div class="bg-white/80 rounded-2xl p-5 sm:p-6 border border-bordeaux/25 text-center space-y-5">
+                    <p class="font-fraunces-sub text-lg sm:text-2xl text-darkbrown leading-relaxed">
+                        « ${item.setup} »
+                    </p>
+                    <button id="revealJokeBtn" type="button" onclick="document.getElementById('jokeAnswer').classList.remove('hidden'); this.classList.add('hidden');"
+                        class="px-6 py-3 rounded-full bg-carmine hover:bg-bordeaux text-cream font-fraunces-sub text-base shadow transition-colors cursor-pointer">
+                        Voir la réponse 👀
+                    </button>
+                    <div id="jokeAnswer" class="hidden pt-2 border-t border-pearl space-y-2">
+                        <p class="font-fraunces-title text-xl sm:text-2xl text-carmine">${item.punchline}</p>
+                        <p class="font-manuscrit text-base sm:text-lg text-darkbrown/80">${item.note}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =====================================================================
+        // MODULE 4 : WORDLE PERSONNALISÉ (JOURS 3, 12, 22)
+        // =====================================================================
+        function renderWordle(container, item) {
+            const word = item.targetWord.toUpperCase();
+            const len = word.length;
+            const maxRows = 6;
+            let currentRow = 0;
+            let currentGuess = "";
+            let gameOver = false;
+
+            const cellSizeClass = len >= 10
+                ? "w-6 h-8 sm:w-8 sm:h-10 text-xs sm:text-base"
+                : (len >= 8 ? "w-7 h-9 sm:w-9 sm:h-11 text-sm sm:text-lg" : "w-8 h-10 sm:w-11 sm:h-12 text-base sm:text-xl");
+
+            container.innerHTML = `
+                <div class="space-y-3 sm:space-y-4 w-full">
+                    <p class="font-manuscrit text-base sm:text-lg text-moss text-center">Indice : ${item.hint}</p>
+                    <div id="wordleBoard" class="flex flex-col items-center gap-1 sm:gap-1.5 select-none w-full"></div>
+                    <div id="wordleStatus" class="hidden text-center p-3 rounded-xl bg-moss/15 border border-moss text-darkbrown font-manuscrit text-lg sm:text-xl"></div>
+                    <div id="wordleKeyboard" class="flex flex-col items-center gap-1.5 pt-1 select-none w-full"></div>
+                </div>
+            `;
+
+            const board = document.getElementById('wordleBoard');
+            for (let r = 0; r < maxRows; r++) {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = "flex gap-1 justify-center w-full";
+                for (let c = 0; c < len; c++) {
+                    const cell = document.createElement('div');
+                    cell.id = `w-cell-${r}-${c}`;
+                    cell.className = `${cellSizeClass} rounded-lg border-2 border-pearl bg-white flex items-center justify-center font-fraunces-title text-darkbrown uppercase transition-all shrink-0`;
+                    rowDiv.appendChild(cell);
+                }
+                board.appendChild(rowDiv);
+            }
+
+            const rowsKeys = [
+                ['A', 'Z', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+                ['Q', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'M'],
+                ['OK', 'W', 'X', 'C', 'V', 'B', 'N', '⌫']
+            ];
+            const kb = document.getElementById('wordleKeyboard');
+            rowsKeys.forEach(keys => {
+                const rDiv = document.createElement('div');
+                rDiv.className = "flex gap-1 justify-center w-full";
+                keys.forEach(k => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.textContent = k;
+                    btn.id = `wk-${k}`;
+                    const isWide = k.length > 1;
+                    btn.className = `${isWide ? 'flex-[1.5] text-[11px] sm:text-xs' : 'flex-1 text-xs sm:text-sm'} min-w-0 h-9 sm:h-10 rounded-lg bg-bordeaux/10 hover:bg-bordeaux hover:text-cream font-bold text-darkbrown transition-colors cursor-pointer flex items-center justify-center`;
+                    btn.onclick = () => handleKey(k);
+                    rDiv.appendChild(btn);
+                });
+                kb.appendChild(rDiv);
+            });
+
+            function updateCurrentRowDisplay() {
+                for (let c = 0; c < len; c++) {
+                    const cell = document.getElementById(`w-cell-${currentRow}-${c}`);
+                    cell.textContent = currentGuess[c] || '';
+                    cell.style.borderColor = currentGuess[c] ? '#731414' : '#D6D6D6';
+                }
+            }
+
+            function handleKey(key) {
+                if (gameOver) return;
+                if (key === '⌫' || key === 'BACKSPACE') {
+                    currentGuess = currentGuess.slice(0, -1);
+                    updateCurrentRowDisplay();
+                } else if (key === 'OK' || key === 'ENTRER' || key === 'ENTER') {
+                    if (currentGuess.length !== len) {
+                        showToast(`Il faut ${len} lettres !`);
+                        return;
+                    }
+                    submitGuess();
+                } else if (/^[A-Z]$/.test(key) && currentGuess.length < len) {
+                    currentGuess += key;
+                    updateCurrentRowDisplay();
+                }
+            }
+
+            function submitGuess() {
+                const guessArr = currentGuess.split('');
+                const targetArr = word.split('');
+                const result = Array(len).fill('absent');
+
+                for (let i = 0; i < len; i++) {
+                    if (guessArr[i] === targetArr[i]) {
+                        result[i] = 'correct';
+                        targetArr[i] = null;
+                    }
+                }
+                for (let i = 0; i < len; i++) {
+                    if (result[i] === 'correct') continue;
+                    const idx = targetArr.indexOf(guessArr[i]);
+                    if (idx !== -1) {
+                        result[i] = 'present';
+                        targetArr[idx] = null;
+                    }
+                }
+
+                for (let i = 0; i < len; i++) {
+                    const cell = document.getElementById(`w-cell-${currentRow}-${i}`);
+                    const keyBtn = document.getElementById(`wk-${guessArr[i]}`);
+                    if (result[i] === 'correct') {
+                        cell.className += " !bg-moss !text-cream !border-moss";
+                        if (keyBtn) keyBtn.className = keyBtn.className.replace('bg-bordeaux/10', '!bg-moss !text-cream');
+                    } else if (result[i] === 'present') {
+                        cell.className += " !bg-carmine !text-cream !border-carmine";
+                    } else {
+                        cell.className += " !bg-darkbrown/20 !text-darkbrown/70 !border-transparent";
+                    }
+                }
+
+                const statusEl = document.getElementById('wordleStatus');
+                if (currentGuess === word) {
+                    gameOver = true;
+                    statusEl.textContent = `🎉 ${item.winMessage}`;
+                    statusEl.classList.remove('hidden');
+                    return;
+                }
+
+                currentRow++;
+                currentGuess = "";
+
+                if (currentRow >= maxRows) {
+                    gameOver = true;
+                    statusEl.textContent = `Le mot était : ${word} ! Bien tenté mon cœur ❤️`;
+                    statusEl.classList.remove('hidden');
+                }
+            }
+
+            document.onkeydown = (e) => {
+                const k = e.key.toUpperCase();
+                if (k === 'BACKSPACE' || k === 'ENTER' || /^[A-Z]$/.test(k)) {
+                    handleKey(k);
+                }
+            };
+        }
+
+        // =====================================================================
+        // MODULE 5 : QUIZ INTERACTIF 5 QUESTIONS (JOURS 5 & 10)
+        // =====================================================================
+        function renderQuiz(container, item) {
+            let idx = 0;
+            let score = 0;
+
+            function drawQuestion() {
+                if (idx >= item.questions.length) {
+                    container.innerHTML = `
+                        <div class="bg-white/85 rounded-2xl p-5 sm:p-6 border border-bordeaux/30 text-center space-y-4">
+                            <div class="text-4xl">🏆</div>
+                            <h3 class="font-fraunces-title text-2xl sm:text-3xl text-bordeaux">Score : ${score} / ${item.questions.length}</h3>
+                            <p class="font-manuscrit text-lg sm:text-xl text-darkbrown">
+                                ${score === 5 ? "Sans-faute absolu ! Tu me connais par cœur ❤️" : (score >= 3 ? "Pas mal du tout ! On frôle la perfection 😉" : "Aïe, va falloir réviser autour d'un bon repas !")}
+                            </p>
+                            <button type="button" onclick="openDayModal(${item.day})" class="px-5 py-2 rounded-full bg-bordeaux text-cream font-fraunces-sub text-sm cursor-pointer">
+                                Rejouer le quiz
+                            </button>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const qObj = item.questions[idx];
+                const shuffled = [...qObj.options].sort(() => Math.random() - 0.5);
+
+                container.innerHTML = `
+                    <div class="bg-white/85 rounded-2xl p-4 sm:p-5 border border-bordeaux/20 space-y-4">
+                        <div class="flex justify-between items-center text-xs font-bold uppercase tracking-wider text-moss">
+                            <span>Question ${idx + 1} / ${item.questions.length}</span>
+                            <span>Score : ${score}</span>
+                        </div>
+                        <h3 class="font-fraunces-sub text-lg sm:text-xl text-darkbrown">${qObj.q}</h3>
+                        <div class="grid grid-cols-1 gap-2.5">
+                            ${shuffled.map(opt => `
+                                <button type="button" data-opt="${opt.replace(/"/g, '&quot;')}"
+                                    class="quiz-opt-btn w-full text-left px-4 py-3 rounded-xl border-2 border-pearl hover:border-bordeaux bg-cream font-manuscrit text-lg sm:text-xl text-darkbrown transition-all cursor-pointer">
+                                    ${opt}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+
+                container.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+                    btn.onclick = () => {
+                        const chosen = btn.getAttribute('data-opt');
+                        const isRight = chosen === qObj.answer;
+                        if (isRight) {
+                            score++;
+                            btn.classList.add('!bg-moss', '!text-cream', '!border-moss');
+                        } else {
+                            btn.classList.add('!bg-carmine', '!text-cream', '!border-carmine');
+                        }
+                        container.querySelectorAll('.quiz-opt-btn').forEach(b => b.disabled = true);
+                        setTimeout(() => {
+                            idx++;
+                            drawQuestion();
+                        }, 850);
+                    };
+                });
+            }
+
+            drawQuestion();
+        }
+
+        // =====================================================================
+        // MODULE 6 : QUI DE NOUS DEUX (JOUR 18)
+        // =====================================================================
+        function renderWhoUs(container, item) {
+            let idx = 0;
+            let score = 0;
+
+            function drawStep() {
+                if (idx >= item.questions.length) {
+                    container.innerHTML = `
+                        <div class="bg-white/85 rounded-2xl p-5 sm:p-6 border border-bordeaux/30 text-center space-y-4">
+                            <h3 class="font-fraunces-title text-2xl sm:text-3xl text-bordeaux">Verdict Final : ${score} / ${item.questions.length}</h3>
+                            <p class="font-manuscrit text-lg sm:text-xl text-darkbrown">
+                                Verdict valideeeee ❤️
+                            </p>
+                            <button type="button" onclick="openDayModal(${item.day})" class="px-5 py-2 rounded-full bg-bordeaux text-cream font-fraunces-sub text-sm cursor-pointer">
+                                Recommencer
+                            </button>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const qObj = item.questions[idx];
+                container.innerHTML = `
+                    <div class="bg-white/85 rounded-2xl p-4 sm:p-6 border border-bordeaux/20 text-center space-y-4 sm:space-y-5">
+                        <span class="text-xs font-bold uppercase tracking-widest text-moss">Question ${idx + 1} / ${item.questions.length}</span>
+                        <h3 class="font-fraunces-sub text-lg sm:text-2xl text-darkbrown">${qObj.q}</h3>
+                        
+                        <div class="grid grid-cols-2 gap-3 pt-1">
+                            <button type="button" onclick="answerWhoUs('Julie')" class="who-btn py-3.5 sm:py-4 px-4 rounded-2xl bg-carmine hover:bg-bordeaux text-cream font-fraunces-title text-lg sm:text-xl shadow transition-transform active:scale-95 cursor-pointer">
+                                Julie 👩🏻
+                            </button>
+                            <button type="button" onclick="answerWhoUs('Alex')" class="who-btn py-3.5 sm:py-4 px-4 rounded-2xl bg-moss hover:bg-darkbrown text-cream font-fraunces-title text-lg sm:text-xl shadow transition-transform active:scale-95 cursor-pointer">
+                                Alex 👨🏻
+                            </button>
+                        </div>
+
+                        <div id="whoFeedback" class="hidden pt-2 border-t border-pearl space-y-2">
+                            <p id="whoVerdict" class="font-fraunces-title text-base sm:text-lg"></p>
+                            <p class="font-manuscrit text-base sm:text-lg text-darkbrown/85">${qObj.comment}</p>
+                            <button type="button" id="whoNextBtn" class="mt-2 px-5 py-2 rounded-full bg-bordeaux text-cream font-fraunces-sub text-sm cursor-pointer">
+                                Suivant →
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                window.answerWhoUs = (choice) => {
+                    container.querySelectorAll('.who-btn').forEach(b => b.disabled = true);
+                    const fb = document.getElementById('whoFeedback');
+                    const verdict = document.getElementById('whoVerdict');
+                    fb.classList.remove('hidden');
+
+                    if (choice === qObj.answer) {
+                        score++;
+                        verdict.textContent = `✓ Exact ! C'est bien ${qObj.answer} !`;
+                        verdict.className = "font-fraunces-title text-base sm:text-lg text-moss";
+                    } else {
+                        verdict.textContent = `✗ Faux ! La vraie réponse c'est ${qObj.answer} !`;
+                        verdict.className = "font-fraunces-title text-base sm:text-lg text-carmine";
+                    }
+
+                    document.getElementById('whoNextBtn').onclick = () => {
+                        idx++;
+                        drawStep();
+                    };
+                };
+            }
+
+            drawStep();
+        }
+        // =====================================================================
+        // MODULE 7 : RICKROLL EN MP4 LOCAL (JOUR 6)
+        // =====================================================================
+        function renderRickroll(container) {
+            container.innerHTML = `
+                <div class="bg-white/90 rounded-2xl p-3.5 sm:p-5 border-2 border-carmine text-center space-y-3 sm:space-y-4">
+                    <div class="aspect-video w-full rounded-xl overflow-hidden bg-darkbrown shadow-md">
+                        <video id="rickrollVideo" class="w-full h-full object-cover" src="images/rickroll.mp4" controls autoplay playsinline>
+                            Ton navigateur ne supporte pas la lecture vidéo.
+                        </video>
+                    </div>
+                    <p class="font-fraunces-title text-lg sm:text-2xl text-carmine">
+                        NEVER GONNA GIVE YOU UP 🕺🎶
+                    </p>
+                    <p class="font-manuscrit text-base sm:text-lg text-darkbrown">
+                        Tu t'es fait rickroll.... mais je t'aime quand meme tkt ❤️
+                    </p>
+                </div>
+            `;
+
+            const video = document.getElementById('rickrollVideo');
+            if (video) {
+                video.play().catch(() => {
+                    // Si le navigateur bloque l'autoplay avec son, l'utilisateur a les contrôles pour lancer
+                });
+            }
+        }
+
+
+        // =====================================================================
+        // MODULE 8 : FLAPPY BIRD PERSONNALISÉ (JOUR 8) — MODE INFINI & RECORD
+        // =====================================================================
+        function renderFlappy(container, item) {
+            container.innerHTML = `
+                <div class="space-y-2.5 text-center">
+                    <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-bordeaux/10 text-bordeaux text-xs sm:text-sm font-bold">
+                        <span id="flappyModeBadge">🎯 Objectif : ${item.targetScore} pts</span>
+                        <span id="flappyBestDisplay">🏆 Record : ${flappyBestScore}</span>
+                    </div>
+
+                    <div class="relative w-full max-w-md mx-auto rounded-2xl overflow-hidden border-2 border-bordeaux bg-cream shadow-inner">
+                        <canvas id="flappyCanvas" width="360" height="310" class="w-full h-auto block cursor-pointer touch-none"></canvas>
+                        <div id="flappyOverlay" class="absolute inset-0 bg-darkbrown/65 flex flex-col items-center justify-center p-4 text-cream">
+                            <p class="font-fraunces-title text-xl sm:text-2xl mb-1">Prêt à décoller ?</p>
+                            <p class="font-manuscrit text-base sm:text-lg mb-4">Touche l'écran ou Espace pour voler (Objectif : ${item.targetScore} pts)</p>
+                            <button type="button" id="startFlappyBtn" class="px-6 py-2.5 rounded-full bg-carmine hover:bg-bordeaux text-cream font-fraunces-sub text-sm sm:text-base shadow cursor-pointer">
+                                Jouer maintenant
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const canvas = document.getElementById('flappyCanvas');
+            const ctx = canvas.getContext('2d');
+            const overlay = document.getElementById('flappyOverlay');
+            const startBtn = document.getElementById('startFlappyBtn');
+
+            let birdY = 150, velocity = 0, gravity = 0.36, jump = -6.4;
+            let pipes = [], frame = 0, score = 0, running = false;
+            let isInfiniteMode = false;
+
+            function flap() {
+                if (!running) return;
+                velocity = jump;
+            }
+
+            canvas.addEventListener('mousedown', flap);
+            canvas.addEventListener('touchstart', (e) => { e.preventDefault(); flap(); }, { passive: false });
+            document.onkeydown = (e) => { if (e.code === 'Space') { e.preventDefault(); flap(); } };
+
+            function startGame(infinite = false) {
+                isInfiniteMode = infinite;
+                birdY = 150;
+                velocity = 0;
+                pipes = [];
+                frame = 0;
+                score = 0;
+                running = true;
+                overlay.classList.add('hidden');
+                const modeBadge = document.getElementById('flappyModeBadge');
+                if (modeBadge) {
+                    modeBadge.textContent = isInfiniteMode ? '🚀 Mode Infini' : `🎯 Objectif : ${item.targetScore} pts`;
+                }
+                loop();
+            }
+
+            startBtn.onclick = () => startGame(false);
+            window.startFlappyRun = (infinite) => startGame(infinite);
+
+            function updateBestScore(newScore) {
+                if (newScore > flappyBestScore) {
+                    flappyBestScore = newScore;
+                    localStorage.setItem(STORAGE_FLAPPY_BEST, String(flappyBestScore));
+                    const bestEl = document.getElementById('flappyBestDisplay');
+                    if (bestEl) bestEl.textContent = `🏆 Record : ${flappyBestScore}`;
+                }
+            }
+
+            function loop() {
+                if (!running) return;
+                frame++;
+                velocity += gravity;
+                birdY += velocity;
+
+                const pipeSpeed = isInfiniteMode ? Math.min(2.3 + score * 0.06, 4.2) : 2.3;
+                const spawnRate = isInfiniteMode ? Math.max(72, 95 - score) : 95;
+
+                if (frame % spawnRate === 0) {
+                    const gap = 108;
+                    const topH = Math.floor(Math.random() * 115) + 40;
+                    pipes.push({ x: canvas.width, top: topH, bottom: topH + gap, passed: false });
+                }
+
+                ctx.fillStyle = '#FDF5F5';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.fillStyle = '#4A5441';
+                for (let i = pipes.length - 1; i >= 0; i--) {
+                    const p = pipes[i];
+                    p.x -= pipeSpeed;
+                    ctx.fillRect(p.x, 0, 44, p.top);
+                    ctx.fillRect(p.x, p.bottom, 44, canvas.height - p.bottom);
+
+                    if (!p.passed && p.x + 44 < 70) {
+                        p.passed = true;
+                        score++;
+                        updateBestScore(score);
+                    }
+
+                    if (70 + 14 > p.x && 70 - 14 < p.x + 44 && (birdY - 14 < p.top || birdY + 14 > p.bottom)) {
+                        endGame(false);
+                        return;
+                    }
+                }
+
+                if (birdY > canvas.height - 14 || birdY < 14) {
+                    endGame(false);
+                    return;
+                }
+
+                ctx.fillStyle = '#B32424';
+                ctx.beginPath();
+                ctx.arc(70, birdY, 15, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#FDF5F5';
+                ctx.font = '16px serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('❤️', 70, birdY + 1);
+
+                ctx.fillStyle = '#731414';
+                ctx.font = 'bold 24px Fraunces, serif';
+                ctx.fillText(isInfiniteMode ? `${score}` : `${score} / ${item.targetScore}`, canvas.width / 2, 34);
+
+                if (!isInfiniteMode && score >= item.targetScore) {
+                    endGame(true);
+                    return;
+                }
+
+                activeFlappyLoop = requestAnimationFrame(loop);
+            }
+
+            function endGame(wonObjective) {
+                running = false;
+                updateBestScore(score);
+                overlay.classList.remove('hidden');
+
+                if (wonObjective) {
+                    overlay.innerHTML = `
+                        <p class="font-fraunces-title text-xl sm:text-2xl text-cream mb-1">🎉 Objectif atteint (${score} pts) !</p>
+                        <p class="font-manuscrit text-base sm:text-lg mb-3">Tu maîtrises le vol aussi bien que Batman ! (Record : ${flappyBestScore})</p>
+                        <div class="flex flex-col gap-2 w-full max-w-[230px]">
+                            <button type="button" onclick="startFlappyRun(false)" class="w-full py-2 px-4 rounded-full bg-moss hover:bg-bordeaux text-cream font-fraunces-sub text-sm shadow cursor-pointer transition-colors">
+                                Rejouer
+                            </button>
+                            <button type="button" onclick="startFlappyRun(true)" class="w-full py-2 px-4 rounded-full bg-carmine hover:bg-bordeaux text-cream font-fraunces-sub text-sm shadow cursor-pointer transition-colors">
+                                Continuer en mode infini 🚀
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    overlay.innerHTML = `
+                        <p class="font-fraunces-title text-xl sm:text-2xl mb-1">Boom ! Score : ${score}</p>
+                        <p class="font-manuscrit text-base sm:text-lg mb-3">Meilleur score : ${flappyBestScore} pts</p>
+                        <div class="flex flex-col gap-2 w-full max-w-[230px]">
+                            <button type="button" onclick="startFlappyRun(false)" class="w-full py-2 px-4 rounded-full bg-carmine hover:bg-bordeaux text-cream font-fraunces-sub text-sm shadow cursor-pointer transition-colors">
+                                Réessayer (Objectif ${item.targetScore})
+                            </button>
+                            ${flappyBestScore >= item.targetScore ? `
+                                <button type="button" onclick="startFlappyRun(true)" class="w-full py-2 px-4 rounded-full bg-moss hover:bg-bordeaux text-cream font-fraunces-sub text-sm shadow cursor-pointer transition-colors">
+                                    Jouer en mode infini 🚀
+                                </button>
+                            ` : ''}
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        // =====================================================================
+        // MODULE 9 : PHOTO FLOUTÉE / MISE AU POINT (JOUR 9)
+        // =====================================================================
+        function renderFocusPhoto(container, item) {
+            let clicks = 0;
+            const maxClicks = 5;
+            const fallbackImg = getFallbackSVG('couple_smile');
+
+            container.innerHTML = `
+                <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-bordeaux/25 shadow-md text-center space-y-3">
+                    <div id="focusWrap" class="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-darkbrown cursor-pointer select-none">
+                        <img id="focusImg" src="${item.imageUrl}" onerror="this.onerror=null; this.src='${fallbackImg}';"
+                             alt="Photo mystère"
+                             style="filter: blur(22px) brightness(0.75); transform: scale(1.12); transition: filter 0.35s ease, transform 0.35s ease;"
+                             class="w-full h-full object-cover">
+                        <div id="focusOverlay" class="absolute inset-0 flex flex-col items-center justify-center p-3 text-cream bg-darkbrown/25">
+                            <span class="px-4 py-2 rounded-full bg-bordeaux/90 font-fraunces-sub text-sm sm:text-base shadow">
+                                🔍 Clique pour faire la mise au point (0/${maxClicks})
+                            </span>
+                        </div>
+                    </div>
+
+                    <p id="focusCaption" class="font-manuscrit text-lg sm:text-xl text-darkbrown/50">
+                        Photo encore floue... continue de cliquer !
+                    </p>
+                </div>
+            `;
+
+            const wrap = document.getElementById('focusWrap');
+            const img = document.getElementById('focusImg');
+            const overlay = document.getElementById('focusOverlay');
+            const caption = document.getElementById('focusCaption');
+
+            wrap.onclick = () => {
+                if (clicks >= maxClicks) return;
+                clicks++;
+
+                const remaining = maxClicks - clicks;
+                const blurPx = Math.round((remaining / maxClicks) * 22);
+                const brightness = 0.75 + (clicks / maxClicks) * 0.25;
+                const scale = 1.12 - (clicks / maxClicks) * 0.12;
+
+                img.style.filter = `blur(${blurPx}px) brightness(${brightness})`;
+                img.style.transform = `scale(${scale})`;
+
+                if (clicks < maxClicks) {
+                    overlay.innerHTML = `
+                        <span class="px-4 py-2 rounded-full bg-bordeaux/90 font-fraunces-sub text-sm sm:text-base shadow">
+                            🔍 Mise au point... (${clicks}/${maxClicks})
+                        </span>
+                    `;
+                } else {
+                    overlay.classList.add('hidden');
+                    caption.textContent = item.caption;
+                    caption.className = "font-manuscrit text-lg sm:text-xl text-darkbrown font-bold";
+                }
+            };
+        }
+
+
+        
+        // =====================================================================
+        // MODULE 10 : BLIND TEST AUDIO MP3 (JOUR 13)
+        // =====================================================================
+        function renderBlindTest(container, item) {
+            const audioSrc = item.audioUrl || "images/blindtest-jour13.mp3";
+            container.innerHTML = `
+                <div class="bg-white/85 rounded-2xl p-4 sm:p-5 border border-bordeaux/20 space-y-4 text-center">
+                    <audio id="blindTestAudio" src="${audioSrc}" preload="auto"></audio>
+
+                    <div class="flex items-center justify-center gap-2">
+                        <button type="button" id="btPlayBtn" onclick="toggleBlindTestAudio()"
+                            class="px-6 py-3 rounded-full bg-bordeaux hover:bg-carmine text-cream font-fraunces-sub text-base shadow-md flex items-center gap-2 transition-colors cursor-pointer">
+                            <span>🔊 Écouter l'extrait</span>
+                        </button>
+                        <button type="button" onclick="replayBlindTestAudio()"
+                            class="px-3.5 py-3 rounded-full border border-bordeaux/30 text-bordeaux hover:bg-bordeaux hover:text-cream text-sm font-bold transition-colors cursor-pointer" title="Recommencer">
+                            🔄
+                        </button>
+                    </div>
+                    <p id="btAudioError" class="hidden text-xs text-carmine font-manuscrit">
+                        Fichier introuvable : vérifie que <code>${audioSrc}</code> est bien dans ton dossier images/
+                    </p>
+
+                    <div class="grid grid-cols-1 gap-2 pt-2 text-left">
+                        ${item.options.map(opt => `
+                            <button type="button" data-ans="${opt}" class="bt-opt-btn w-full px-4 py-3 rounded-xl border-2 border-pearl hover:border-bordeaux bg-cream font-manuscrit text-lg sm:text-xl text-darkbrown transition-all cursor-pointer">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <p id="btResult" class="hidden font-fraunces-title text-base sm:text-lg pt-1"></p>
+                </div>
+            `;
+
+            container.querySelectorAll('.bt-opt-btn').forEach(btn => {
+                btn.onclick = () => {
+                    const val = btn.getAttribute('data-ans');
+                    const res = document.getElementById('btResult');
+                    res.classList.remove('hidden');
+                    if (val === item.answer) {
+                        btn.classList.add('!bg-moss', '!text-cream', '!border-moss');
+                        res.textContent = "🎉 Exact ! C'était bien Allo doudou !";
+                        res.className = "font-fraunces-title text-base sm:text-lg text-moss pt-1";
+                    } else {
+                        btn.classList.add('!bg-carmine', '!text-cream', '!border-carmine');
+                        res.textContent = `Raté ! C'était "${item.answer}" 😉`;
+                        res.className = "font-fraunces-title text-base sm:text-lg text-carmine pt-1";
+                    }
+                };
+            });
+        }
+
+        function toggleBlindTestAudio() {
+            const audio = document.getElementById('blindTestAudio');
+            const btn = document.getElementById('btPlayBtn');
+            if (!audio) return;
+
+            if (audio.paused) {
+                activeHtmlAudio = audio;
+                audio.play().then(() => {
+                    btn.innerHTML = `<span>⏸️ Pause</span>`;
+                }).catch(() => {
+                    document.getElementById('btAudioError')?.classList.remove('hidden');
+                });
+            } else {
+                audio.pause();
+                btn.innerHTML = `<span>🔊 Écouter l'extrait</span>`;
+            }
+        }
+
+        function replayBlindTestAudio() {
+            const audio = document.getElementById('blindTestAudio');
+            const btn = document.getElementById('btPlayBtn');
+            if (!audio) return;
+            audio.currentTime = 0;
+            activeHtmlAudio = audio;
+            audio.play().then(() => {
+                btn.innerHTML = `<span>⏸️ Pause</span>`;
+            }).catch(() => { });
+        }
+
+        // =====================================================================
+        // MODULE 11 : TOC TOC PATRICK SÉBASTIEN + MP3 INTÉGRÉ (JOUR 14)
+        // =====================================================================
+        function renderPatrick(container, item) {
+            const audioSrc = item.audioUrl || "images/patrick-sebastien.mp3";
+            container.innerHTML = `
+                <div class="bg-white/90 rounded-2xl p-5 sm:p-6 border border-bordeaux/25 text-center space-y-4">
+                    <audio id="patrickAudio" src="${audioSrc}" preload="auto"></audio>
+
+                    <div id="doorClosedState" class="space-y-4">
+                        <div class="w-20 h-28 sm:w-24 sm:h-32 mx-auto rounded-t-full bg-bordeaux border-4 border-darkbrown flex items-center justify-center shadow-lg">
+                            <span class="w-3 h-3 rounded-full bg-cream ml-10 sm:ml-12"></span>
+                        </div>
+                        <button type="button" onclick="openPatrickDoor()"
+                            class="px-5 py-3 rounded-full bg-carmine hover:bg-bordeaux text-cream font-fraunces-title text-base sm:text-lg shadow-md transition-transform active:scale-95 cursor-pointer">
+                            ✊ Toc toc toc ! Ouvrir la porte
+                        </button>
+                    </div>
+
+                    <div id="doorOpenState" class="hidden space-y-4">
+                        <div class="flex justify-center gap-4 text-3xl sm:text-4xl py-1">
+                            <span class="inline-block napkin-spin">🏳️</span>
+                            <span class="inline-block text-4xl sm:text-5xl">🕺</span>
+                            <span class="inline-block napkin-spin">🏳️</span>
+                        </div>
+                        <h3 class="font-fraunces-title text-xl sm:text-3xl text-carmine">
+                            « ET ON FAIT TOURNER LES SERVIETTES ! »
+                        </h3>
+                        <p class="font-manuscrit text-lg sm:text-xl text-darkbrown">
+                            C'était Patrick Sébastien ! 🎉
+                        </p>
+
+                        <div class="pt-2 flex flex-col items-center gap-2">
+                            <div class="flex items-center justify-center gap-2">
+                                <button type="button" id="patrickPlayPauseBtn" onclick="togglePatrickAudio()"
+                                    class="px-4 py-1.5 rounded-full bg-moss text-cream text-xs sm:text-sm font-bold shadow cursor-pointer">
+                                    ⏸️ Pause musique
+                                </button>
+                                <button type="button" onclick="replayPatrickAudio()"
+                                    class="px-4 py-1.5 rounded-full border border-bordeaux/30 text-bordeaux text-xs sm:text-sm font-bold hover:bg-bordeaux hover:text-cream transition-colors cursor-pointer">
+                                    🔄 Relancer
+                                </button>
+                            </div>
+                            <p id="patrickAudioFallback" class="hidden text-xs text-darkbrown/60 font-manuscrit">
+                                (Dépose ton fichier MP3 dans <code>${audioSrc}</code> pour lancer le son automatiquement !)
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function openPatrickDoor() {
+            document.getElementById('doorClosedState').classList.add('hidden');
+            document.getElementById('doorOpenState').classList.remove('hidden');
+
+            const audio = document.getElementById('patrickAudio');
+            const fallbackNote = document.getElementById('patrickAudioFallback');
+            const toggleBtn = document.getElementById('patrickPlayPauseBtn');
+
+            if (audio) {
+                activeHtmlAudio = audio;
+                audio.play().then(() => {
+                    if (toggleBtn) toggleBtn.textContent = "⏸️ Pause musique";
+                }).catch(() => {
+                    if (fallbackNote) fallbackNote.classList.remove('hidden');
+                    if (toggleBtn) toggleBtn.textContent = "▶️ Lancer la musique";
+                });
+            }
+        }
+
+        function togglePatrickAudio() {
+            const audio = document.getElementById('patrickAudio');
+            const toggleBtn = document.getElementById('patrickPlayPauseBtn');
+            if (!audio) return;
+
+            if (audio.paused) {
+                audio.play().then(() => {
+                    toggleBtn.textContent = "⏸️ Pause musique";
+                }).catch(() => {
+                    document.getElementById('patrickAudioFallback')?.classList.remove('hidden');
+                });
+            } else {
+                audio.pause();
+                toggleBtn.textContent = "▶️ Reprendre";
+            }
+        }
+
+        function replayPatrickAudio() {
+            const audio = document.getElementById('patrickAudio');
+            const toggleBtn = document.getElementById('patrickPlayPauseBtn');
+            if (!audio) return;
+            audio.currentTime = 0;
+            audio.play().then(() => {
+                if (toggleBtn) toggleBtn.textContent = "⏸️ Pause musique";
+            }).catch(() => { });
+        }
+
+        // =====================================================================
+        // MODULE 12 : PIERRE - FEUILLE - CISEAUX PIÉGÉ (JOUR 15)
+        // =====================================================================
+        function renderRPS(container) {
+            container.innerHTML = `
+                <div class="bg-white/90 rounded-2xl p-5 sm:p-6 border border-bordeaux/25 text-center space-y-5">
+                    <p class="font-manuscrit text-lg sm:text-xl text-darkbrown">
+                        Choisis ton arme contre Julie :
+                    </p>
+
+                    <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+                        <button type="button" onclick="playRPS('✊')"
+                            class="py-4 px-2 rounded-2xl border-2 border-pearl hover:border-bordeaux bg-cream flex flex-col items-center gap-1 transition-transform active:scale-95 cursor-pointer">
+                            <span class="text-3xl sm:text-4xl">✊</span>
+                            <span class="font-fraunces-sub text-xs sm:text-sm text-darkbrown">Pierre</span>
+                        </button>
+                        <button type="button" onclick="playRPS('✋')"
+                            class="py-4 px-2 rounded-2xl border-2 border-pearl hover:border-bordeaux bg-cream flex flex-col items-center gap-1 transition-transform active:scale-95 cursor-pointer">
+                            <span class="text-3xl sm:text-4xl">✋</span>
+                            <span class="font-fraunces-sub text-xs sm:text-sm text-darkbrown">Feuille</span>
+                        </button>
+                        <button type="button" onclick="playRPS('✌️')"
+                            class="py-4 px-2 rounded-2xl border-2 border-pearl hover:border-bordeaux bg-cream flex flex-col items-center gap-1 transition-transform active:scale-95 cursor-pointer">
+                            <span class="text-3xl sm:text-4xl">✌️</span>
+                            <span class="font-fraunces-sub text-xs sm:text-sm text-darkbrown">Ciseaux</span>
+                        </button>
+                    </div>
+
+                    <div id="rpsResult" class="hidden pt-4 border-t border-pearl space-y-3">
+                        <div class="flex items-center justify-center gap-6 sm:gap-10 py-2">
+                            <div class="text-center">
+                                <span id="rpsAlexChoice" class="text-4xl sm:text-5xl block mb-1">✊</span>
+                                <span class="text-xs font-bold uppercase tracking-wider text-moss">Toi</span>
+                            </div>
+                            <span class="font-fraunces-title text-lg text-darkbrown/40">VS</span>
+                            <div class="text-center">
+                                <span class="text-5xl sm:text-6xl block mb-1 animate-bounce">🖕</span>
+                                <span class="text-xs font-bold uppercase tracking-wider text-carmine">Julie</span>
+                            </div>
+                        </div>
+
+                        <p class="font-fraunces-title text-xl sm:text-2xl text-carmine">
+                            « JE T'AI BAISÉÉÉÉ EHH !! »
+                        </p>
+                        <p class="font-manuscrit text-base sm:text-lg text-darkbrown/80">
+                            Désolée mon cœur, le doigt d'honneur bat absolument tout 😂❤️
+                        </p>
+                    </div>
+                </div>
+            `;
+
+            window.playRPS = (emoji) => {
+                document.getElementById('rpsAlexChoice').textContent = emoji;
+                document.getElementById('rpsResult').classList.remove('hidden');
+            };
+        }
+
+        // =====================================================================
+        // MODULE 13 : GÉNÉRATEUR DE COMPLIMENTS (JOUR 16)
+        // =====================================================================
+        function renderCompliments(container, item) {
+            let lastIdx = -1;
+
+            function pickCompliment() {
+                let nextIdx;
+                do {
+                    nextIdx = Math.floor(Math.random() * item.compliments.length);
+                } while (nextIdx === lastIdx && item.compliments.length > 1);
+                lastIdx = nextIdx;
+                return item.compliments[nextIdx];
+            }
+
+            container.innerHTML = `
+                <div class="bg-white/90 rounded-2xl p-5 sm:p-6 border border-bordeaux/25 text-center space-y-5">
+                    <p class="text-xs uppercase tracking-widest font-bold text-moss">Ce que j'adore chez toi :</p>
+                    
+                    <div class="min-h-[85px] flex items-center justify-center px-4 py-4 rounded-2xl bg-cream border border-dashed border-carmine">
+                        <p id="complimentDisplay" class="font-fraunces-title text-xl sm:text-3xl text-carmine">
+                            « ${pickCompliment()} »
+                        </p>
+                    </div>
+
+                    <button type="button" id="nextComplimentBtn"
+                        class="px-6 py-3 rounded-full bg-bordeaux hover:bg-carmine text-cream font-fraunces-sub text-base shadow-md transition-transform active:scale-95 cursor-pointer">
+                        ✨ Un autre compliment !
+                    </button>
+                </div>
+            `;
+
+            document.getElementById('nextComplimentBtn').onclick = () => {
+                const el = document.getElementById('complimentDisplay');
+                el.style.opacity = '0';
+                setTimeout(() => {
+                    el.textContent = `« ${pickCompliment()} »`;
+                    el.style.opacity = '1';
+                }, 140);
+            };
+        }
+
+        // =====================================================================
+        // MODULE 14 : MUSIQUE MY WAY - CALVIN HARRIS (JOUR 19)
+        // =====================================================================
+        function renderMusic(container, item) {
+            container.innerHTML = `
+                <div class="bg-white/90 rounded-2xl p-4 sm:p-5 border border-bordeaux/25 space-y-4 text-center">
+                    <div class="rounded-xl overflow-hidden shadow">
+                        <iframe style="border-radius:12px" src="${item.spotifyEmbedUrl}" width="100%" height="152" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+                    </div>
+                    <p class="font-manuscrit text-lg sm:text-xl text-darkbrown">
+                        « ${item.note} »
+                    </p>
+                </div>
+            `;
+        }
+
+        // =====================================================================
+        // MODULE 15 : MEMORY 12 CARTES (JOUR 20)
+        // =====================================================================
+        function renderMemory(container, item) {
+            const deck = [...item.pairs, ...item.pairs]
+                .map((card, i) => ({ ...card, uid: i }))
+                .sort(() => Math.random() - 0.5);
+
+            let flipped = [];
+            let matchedIds = [];
+            let lock = false;
+
+            container.innerHTML = `
+                <div class="space-y-4 text-center">
+                    <div id="memoryGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 sm:gap-2.5 max-w-md mx-auto"></div>
+                    <p id="memoryStatus" class="font-manuscrit text-base sm:text-lg text-darkbrown/80">Paires trouvées : 0 / ${item.pairs.length}</p>
+                </div>
+            `;
+
+            const grid = document.getElementById('memoryGrid');
+
+            deck.forEach((card, index) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.id = `mem-card-${index}`;
+                btn.className = "h-16 sm:h-24 rounded-xl bg-bordeaux text-cream font-fraunces-title text-xl sm:text-2xl flex flex-col items-center justify-center shadow transition-all cursor-pointer select-none";
+                btn.textContent = "✦";
+                btn.onclick = () => flipCard(index, card, btn);
+                grid.appendChild(btn);
+            });
+
+            function flipCard(index, card, btn) {
+                if (lock || flipped.some(f => f.index === index) || matchedIds.includes(card.id)) return;
+
+                btn.className = "h-16 sm:h-24 rounded-xl bg-white border-2 border-carmine text-darkbrown flex flex-col items-center justify-center shadow-inner select-none";
+                btn.innerHTML = `<span class="text-2xl sm:text-3xl">${card.icon}</span>`;
+                flipped.push({ index, card, btn });
+
+                if (flipped.length === 2) {
+                    lock = true;
+                    const [first, second] = flipped;
+                    if (first.card.id === second.card.id) {
+                        matchedIds.push(card.id);
+                        first.btn.classList.add('!border-moss', '!bg-moss/15');
+                        second.btn.classList.add('!border-moss', '!bg-moss/15');
+                        flipped = [];
+                        lock = false;
+                        const status = document.getElementById('memoryStatus');
+                        status.textContent = matchedIds.length === item.pairs.length
+                            ? "🎉 Bravo ! Toutes les paires trouvées !"
+                            : `Paires trouvées : ${matchedIds.length} / ${item.pairs.length}`;
+                    } else {
+                        setTimeout(() => {
+                            [first.btn, second.btn].forEach(b => {
+                                b.className = "h-16 sm:h-24 rounded-xl bg-bordeaux text-cream font-fraunces-title text-xl sm:text-2xl flex flex-col items-center justify-center shadow transition-all cursor-pointer select-none";
+                                b.textContent = "✦";
+                            });
+                            flipped = [];
+                            lock = false;
+                        }, 750);
+                    }
+                }
+            }
+        }
+
+        // =====================================================================
+        // UTILITAIRES INTERFACE
+        // =====================================================================
+        function toggleMode() {
+            isDemoMode = !isDemoMode;
+            localStorage.setItem(STORAGE_DEMO, JSON.stringify(isDemoMode));
+            renderCalendar();
+            showToast(isDemoMode
+                ? "Mode Démo : toutes les cases sont débloquées !"
+                : "Mode Réel : ouverture jour par jour en décembre."
+            );
+        }
+
+        function resetProgress() {
+            openedDays = [];
+            activatedVouchers = [];
+            flappyBestScore = 0;
+            localStorage.removeItem(STORAGE_OPENED);
+            localStorage.removeItem(STORAGE_VOUCHERS);
+            localStorage.removeItem(STORAGE_FLAPPY_BEST);
+            renderCalendar();
+            showToast("Toutes les cases et le record Flappy ont été remis à zéro !");
+        }
+
+        function updateTopBar() {
+            document.getElementById('statusCounter').textContent = `${openedDays.length} / 24 cases ouvertes`;
+            const modeLabel = document.getElementById('modeLabel');
+            const modeDot = document.getElementById('modeDot');
+            const modeBtn = document.getElementById('modeToggleBtn');
+
+            if (isDemoMode) {
+                modeLabel.textContent = "Mode Démo : Tout ouvert";
+                modeDot.className = "w-2 h-2 rounded-full bg-moss";
+                modeBtn.classList.add('bg-cream', 'text-bordeaux');
+                modeBtn.classList.remove('bg-bordeaux', 'text-cream');
+            } else {
+                modeLabel.textContent = "Mode Réel (Décembre)";
+                modeDot.className = "w-2 h-2 rounded-full bg-carmine animate-ping";
+                modeBtn.classList.remove('bg-cream', 'text-bordeaux');
+                modeBtn.classList.add('bg-bordeaux', 'text-cream');
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toastMessage');
+            document.getElementById('toastText').textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 3400);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderCalendar();
+        });
+    </script>
+</body>
+
+</html>
