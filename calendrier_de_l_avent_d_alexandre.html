@@ -179,7 +179,7 @@
 
 <body class="min-h-screen flex flex-col justify-between selection:bg-carmine selection:text-cream overflow-x-hidden">
 
-    <!-- Barre utilitaire (Mode Démo / Admin actif pour tes tests) -->
+    <!-- Barre utilitaire -->
     <nav
         class="w-full max-w-6xl mx-auto px-3 sm:px-6 pt-4 sm:pt-5 pb-2 flex flex-wrap items-center justify-between gap-2 sm:gap-3 z-20">
         <div class="flex items-center gap-2 text-xs sm:text-sm font-manuscrit text-darkbrown/80">
@@ -188,12 +188,6 @@
         </div>
 
         <div class="flex items-center gap-1.5 sm:gap-3">
-            <button id="modeToggleBtn" onclick="toggleMode()"
-                class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold border border-bordeaux/30 bg-cream hover:bg-bordeaux hover:text-cream text-bordeaux transition-colors shadow-sm flex items-center gap-1.5 cursor-pointer">
-                <span id="modeDot" class="w-2 h-2 rounded-full bg-moss shrink-0"></span>
-                <span id="modeLabel">Mode Démo : Tout ouvert</span>
-            </button>
-
             <button onclick="resetProgress()" title="Réinitialiser la progression"
                 class="p-2 rounded-full border border-pearl hover:border-bordeaux/40 text-darkbrown/60 hover:text-bordeaux transition-colors cursor-pointer shrink-0"
                 aria-label="Réinitialiser">
@@ -491,7 +485,7 @@
                 isSpecial: false,
                 spanClass: "col-span-1 sm:col-span-2 lg:col-span-2"
             },
-{
+            {
                 day: 13,
                 type: "blindtest",
                 tag: "Blind Test",
@@ -660,18 +654,14 @@
         ];
 
         // =====================================================================
-        // GESTION D'ÉTAT & LOCALSTORAGE
+        // GESTION D'ÉTAT & LOCALSTORAGE (MODE PRODUCTION : 1 CASE PAR JOUR)
         // =====================================================================
-        const STORAGE_OPENED = 'alex_advent_2026_opened_v2';
-        const STORAGE_VOUCHERS = 'alex_advent_2026_vouchers_v2';
-        const STORAGE_DEMO = 'alex_advent_2026_demo_v2';
-        const STORAGE_FLAPPY_BEST = 'alex_flappy_best_score_v1';
+        const STORAGE_OPENED = 'alex_advent_2026_opened_prod_v1';
+        const STORAGE_VOUCHERS = 'alex_advent_2026_vouchers_prod_v1';
+        const STORAGE_FLAPPY_BEST = 'alex_flappy_best_score_prod_v1';
 
         let openedDays = JSON.parse(localStorage.getItem(STORAGE_OPENED)) || [];
         let activatedVouchers = JSON.parse(localStorage.getItem(STORAGE_VOUCHERS)) || [];
-        let isDemoMode = localStorage.getItem(STORAGE_DEMO) !== null
-            ? JSON.parse(localStorage.getItem(STORAGE_DEMO))
-            : true;
         let flappyBestScore = parseInt(localStorage.getItem(STORAGE_FLAPPY_BEST) || '0', 10);
 
         let activeFlappyLoop = null;
@@ -680,7 +670,6 @@
         let toastTimer = null;
 
         function isDayUnlocked(dayNumber) {
-            if (isDemoMode) return true;
             const now = new Date();
             const y = now.getFullYear();
             const m = now.getMonth();
@@ -880,6 +869,11 @@
                 activeHtmlAudio.pause();
                 activeHtmlAudio.currentTime = 0;
                 activeHtmlAudio = null;
+            }
+            const rickVideo = document.getElementById('rickrollVideo');
+            if (rickVideo) {
+                rickVideo.pause();
+                rickVideo.currentTime = 0;
             }
             document.onkeydown = null;
         }
@@ -1335,6 +1329,7 @@
 
             drawStep();
         }
+
         // =====================================================================
         // MODULE 7 : RICKROLL EN MP4 LOCAL (JOUR 6)
         // =====================================================================
@@ -1357,12 +1352,9 @@
 
             const video = document.getElementById('rickrollVideo');
             if (video) {
-                video.play().catch(() => {
-                    // Si le navigateur bloque l'autoplay avec son, l'utilisateur a les contrôles pour lancer
-                });
+                video.play().catch(() => { });
             }
         }
-
 
         // =====================================================================
         // MODULE 8 : FLAPPY BIRD PERSONNALISÉ (JOUR 8) — MODE INFINI & RECORD
@@ -1594,8 +1586,6 @@
             };
         }
 
-
-        
         // =====================================================================
         // MODULE 10 : BLIND TEST AUDIO MP3 (JOUR 13)
         // =====================================================================
@@ -1637,7 +1627,7 @@
                     res.classList.remove('hidden');
                     if (val === item.answer) {
                         btn.classList.add('!bg-moss', '!text-cream', '!border-moss');
-                        res.textContent = "🎉 Exact ! C'était bien Allo doudou !";
+                        res.textContent = "🎉 Exact ! C'était bien Chasse à l'homme !";
                         res.className = "font-fraunces-title text-base sm:text-lg text-moss pt-1";
                     } else {
                         btn.classList.add('!bg-carmine', '!text-cream', '!border-carmine');
@@ -1958,16 +1948,6 @@
         // =====================================================================
         // UTILITAIRES INTERFACE
         // =====================================================================
-        function toggleMode() {
-            isDemoMode = !isDemoMode;
-            localStorage.setItem(STORAGE_DEMO, JSON.stringify(isDemoMode));
-            renderCalendar();
-            showToast(isDemoMode
-                ? "Mode Démo : toutes les cases sont débloquées !"
-                : "Mode Réel : ouverture jour par jour en décembre."
-            );
-        }
-
         function resetProgress() {
             openedDays = [];
             activatedVouchers = [];
@@ -1981,21 +1961,6 @@
 
         function updateTopBar() {
             document.getElementById('statusCounter').textContent = `${openedDays.length} / 24 cases ouvertes`;
-            const modeLabel = document.getElementById('modeLabel');
-            const modeDot = document.getElementById('modeDot');
-            const modeBtn = document.getElementById('modeToggleBtn');
-
-            if (isDemoMode) {
-                modeLabel.textContent = "Mode Démo : Tout ouvert";
-                modeDot.className = "w-2 h-2 rounded-full bg-moss";
-                modeBtn.classList.add('bg-cream', 'text-bordeaux');
-                modeBtn.classList.remove('bg-bordeaux', 'text-cream');
-            } else {
-                modeLabel.textContent = "Mode Réel (Décembre)";
-                modeDot.className = "w-2 h-2 rounded-full bg-carmine animate-ping";
-                modeBtn.classList.remove('bg-cream', 'text-bordeaux');
-                modeBtn.classList.add('bg-bordeaux', 'text-cream');
-            }
         }
 
         function showToast(msg) {
